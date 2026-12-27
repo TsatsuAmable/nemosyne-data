@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "taskId": "MBI-04-decay",
+  "evidenceClass": "OFFLINE_REFERENCE_ONLY",
+  "modelArtifact": {
+    "path": "manifests/models/mbi04-decay.v1.json",
+    "modelId": "monetabench.analytic-decay",
+    "modelVersion": "1.0.0",
+    "sha256": "bd7d83090a143cdc37dd0b11d014153738e036fc7aef569219778346c64a3fe1",
+    "scope": "OFFLINE_REFERENCE_ONLY"
+  },
+  "runner": {
+    "path": "lab/benchmarks/mbi04/run_decay_reference.py",
+    "sha256": "b4963c8ced147b87b152fe7089b00733f5d2c8b7e39abc60f95a788f4515cf72"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "scipy": "1.17.0",
+    "numpy": "2.3.5",
+    "system": "Linux",
+    "machine": "x86_64"
+  },
+  "solver": {
+    "library": "scipy",
+    "function": "integrate.solve_ivp",
+    "method": "RK45",
+    "rtol": 1e-10,
+    "atol": 1e-12
+  },
+  "absoluteTolerance": 1e-06,
+  "baseline": {
+    "scenario": {
+      "key": "baseline",
+      "parent": null,
+      "halfLife": 1,
+      "halfLifeUnit": "s",
+      "epistemicStatus": "MODEL_CONDITIONAL"
+    },
+    "scenarioId": "sha256:7dc8ff85c84b83114f2b544bc255a0bff54dc116a72f6d174e94b85715ed265c",
+    "parentScenarioId": null,
+    "times": [
+      0,
+      1,
+      2
+    ],
+    "values": [
+      8.0,
+      4.000000000018517,
+      2.000000000057751
+    ],
+    "maxAbsoluteError": 5.775113720574154e-11,
+    "nfev": 236,
+    "status": "PASS_REFERENCE"
+  },
+  "counterfactual": {
+    "scenario": {
+      "key": "slower-decay",
+      "parent": "baseline",
+      "halfLife": 2,
+      "halfLifeUnit": "s",
+      "epistemicStatus": "COUNTERFACTUAL_MODEL_CONDITIONAL"
+    },
+    "scenarioId": "sha256:472444500c04d59a38aa71b1232846c56098fb3acd700293e92e383f8da2c130",
+    "parentScenarioId": "sha256:7dc8ff85c84b83114f2b544bc255a0bff54dc116a72f6d174e94b85715ed265c",
+    "times": [
+      0,
+      1,
+      2
+    ],
+    "values": [
+      8.0,
+      5.656854249503696,
+      4.0000000000573435
+    ],
+    "maxAbsoluteError": 5.7343463311099185e-11,
+    "nfev": 128,
+    "status": "PASS_REFERENCE"
+  },
+  "restoredBaseline": {
+    "scenario": {
+      "key": "baseline",
+      "parent": null,
+      "halfLife": 1,
+      "halfLifeUnit": "s",
+      "epistemicStatus": "MODEL_CONDITIONAL"
+    },
+    "scenarioId": "sha256:7dc8ff85c84b83114f2b544bc255a0bff54dc116a72f6d174e94b85715ed265c",
+    "parentScenarioId": null,
+    "times": [
+      0,
+      1,
+      2
+    ],
+    "values": [
+      8.0,
+      4.000000000018517,
+      2.000000000057751
+    ],
+    "maxAbsoluteError": 5.775113720574154e-11,
+    "nfev": 236,
+    "status": "PASS_REFERENCE"
+  },
+  "at2Delta": 1.9999999999995923,
+  "controls": [
+    {
+      "case": "zero-half-life",
+      "status": "REFUSED",
+      "code": "INVALID_HALF_LIFE",
+      "solverCalls": 0
+    },
+    {
+      "case": "negative-half-life",
+      "status": "REFUSED",
+      "code": "INVALID_HALF_LIFE",
+      "solverCalls": 0
+    },
+    {
+      "case": "nan-half-life",
+      "status": "REFUSED",
+      "code": "INVALID_HALF_LIFE",
+      "solverCalls": 0
+    },
+    {
+      "case": "infinite-half-life",
+      "status": "REFUSED",
+      "code": "INVALID_HALF_LIFE",
+      "solverCalls": 0
+    },
+    {
+      "case": "boolean-half-life",
+      "status": "REFUSED",
+      "code": "INVALID_HALF_LIFE",
+      "solverCalls": 0
+    },
+    {
+      "case": "string-half-life",
+      "status": "REFUSED",
+      "code": "INVALID_HALF_LIFE",
+      "solverCalls": 0
+    },
+    {
+      "case": "wrong-unit",
+      "status": "REFUSED",
+      "code": "INVALID_UNIT",
+      "solverCalls": 0
+    },
+    {
+      "case": "outside-reference-bound",
+      "status": "REFUSED",
+      "code": "REFERENCE_RESOURCE_BOUND",
+      "solverCalls": 0
+    },
+    {
+      "case": "overwrite-baseline",
+      "status": "REFUSED",
+      "code": "UNPINNED_SCENARIO",
+      "solverCalls": 0
+    },
+    {
+      "case": "wrong-parent",
+      "status": "REFUSED",
+      "code": "UNPINNED_SCENARIO",
+      "solverCalls": 0
+    },
+    {
+      "case": "empirical-claim",
+      "status": "REFUSED",
+      "code": "UNPINNED_SCENARIO",
+      "solverCalls": 0
+    }
+  ],
+  "solverCalls": 3,
+  "productMachinePath": "NOT_RUN",
+  "humanComprehension": "NOT_RUN",
+  "physicalDevice": "NOT_RUN",
+  "empiricalCausality": "NOT_CLAIMED"
+}

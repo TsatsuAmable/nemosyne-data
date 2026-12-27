@@ -229,6 +229,18 @@
       "id": "MBI-04-decay",
       "layer": "dynamic",
       "sources": [],
+      "modelArtifact": {
+        "path": "manifests/models/mbi04-decay.v1.json",
+        "modelId": "monetabench.analytic-decay",
+        "modelVersion": "1.0.0",
+        "sha256": "bd7d83090a143cdc37dd0b11d014153738e036fc7aef569219778346c64a3fe1",
+        "scope": "OFFLINE_REFERENCE_ONLY"
+      },
+      "referenceEvidence": {
+        "path": "evidence/monetabench/mbi04-decay-reference.v1.json",
+        "sha256": "4bb32a865a66d4d7381ab27876a5f2e64b153164df5ae2a0ffb65d935209cf70",
+        "scope": "OFFLINE_REFERENCE_ONLY"
+      },
       "actions": [
         "Load proposed analytic decay model; inspect initial state and trajectory at t=0,1,2.",
         "Change half-life from 1 to 2; compare at t=2 without rewriting baseline.",
@@ -252,6 +264,7 @@
           4,
           2
         ],
+        "counterfactual": [8, 5.656854249492381, 4],
         "counterfactualAt2": 4,
         "absoluteTolerance": 1e-06,
         "invalidParameter": "REFUSED"
@@ -259,7 +272,7 @@
       "humanTask": "How does doubling half-life change the state at t=2, and is this an observed causal result?",
       "humanScoring": "4 vs 2; model-conditioned counterfactual, not empirical causality.",
       "qualification": "NOT_RUN",
-      "remainingGap": "No governed model artifact or solver/product path yet; preregistered analytic target only."
+      "remainingGap": "Pinned public reference model; no admitted product solver, scenario branching, rendering/interaction, human or device qualification."
     },
     {
       "id": "MBI-05-neural-challenge",
