@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "suiteId": "monetabench-interactive-v1",
+  "catalogVersion": "nemosyne-corpus-v0.4.0",
+  "catalogCommit": "c5682db2fd64dad1845018ca39cda47b2323de31",
+  "partition": "PUBLIC_DEVELOPMENT_CALIBRATION",
+  "gates": {
+    "machinePath": "NOT_RUN",
+    "humanComprehension": "NOT_RUN",
+    "physicalDevice": "NOT_RUN"
+  },
+  "heldOutPolicy": "Future group-disjoint sealed tasks preregistered before evaluation; variants share the source family and are not independent held-out cases.",
+  "tasks": [
+    {
+      "id": "MBI-01-density",
+      "layer": "procedural+semantic",
+      "sources": [
+        {
+          "datasetId": "synthetic.binned-density-family",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:d1cf53110269c506a5a866222fe0cbb6aff850c78cb5782b48d21948dc4b1fe7",
+          "artifactPath": "data/synthetic/binned-density-family/smoke.csv",
+          "sha256": "9cee930cf858eb8abe8d2a8b42bbb72dcaa32ea13802de1efec86c196198e78a",
+          "knownAnswerIds": [
+            "occupied-coordinate-counts",
+            "x-separation"
+          ]
+        },
+        {
+          "datasetId": "synthetic.binned-density-family.row-permuted",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:73104ca80e2a98024a3b48773d9ee4d679df6567001121c0b2ea3006801a92cc",
+          "artifactPath": "data/metamorphic/binned-density-family/row-permuted.csv",
+          "sha256": "82383562240d448d4ad96a28a4abacd5ae0df54e1f70489e5e4768270a519399",
+          "knownAnswerIds": [
+            "occupied-coordinate-counts",
+            "x-separation"
+          ]
+        },
+        {
+          "datasetId": "synthetic.binned-density-family.irrelevant-column",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:25ea701fb87c99d9cd1f5040bc16e7ad93287003ee7ca6190c856c31b5096d85",
+          "artifactPath": "data/metamorphic/binned-density-family/irrelevant-column.csv",
+          "sha256": "4351fb2f33527a5ba63c8e97315423ba8853ddd36284d6bf123a97cf477e1bf7",
+          "knownAnswerIds": [
+            "occupied-coordinate-counts",
+            "x-separation"
+          ]
+        }
+      ],
+      "actions": [
+        "Choose 10x10 occupancy; locate both occupied cells.",
+        "Select each cell and retrieve every page of member identities.",
+        "Inspect a member, reject a member of the opposite cell, and return to unchanged parent."
+      ],
+      "oracle": {
+        "kind": "exact",
+        "occupiedCells": [
+          {
+            "binXY": [
+              0,
+              9
+            ],
+            "count": 500
+          },
+          {
+            "binXY": [
+              9,
+              9
+            ],
+            "count": 500
+          }
+        ],
+        "pageCounts": [
+          256,
+          244
+        ],
+        "membership": "source id sets filtered by x; not permutation order",
+        "xSeparation": 20,
+        "continuousDensityClaim": false
+      },
+      "humanTask": "Which regions contain the observations, how many, and what can you not infer about continuous density?",
+      "humanScoring": "Both regions and counts correct; distinguishes occupancy from continuous density; cites a source observation.",
+      "qualification": "NOT_RUN",
+      "remainingGap": "Product pagination and complete interaction need evidence."
+    },
+    {
+      "id": "MBI-02-aggregate",
+      "layer": "procedural+semantic",
+      "sources": [
+        {
+          "datasetId": "synthetic.aggregate-family",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:9bbd62297c428644f7614201e137acb4aebeeda9fc30cddf568620edb60e67d5",
+          "artifactPath": "data/synthetic/aggregate-family/smoke.csv",
+          "sha256": "fdf00e605fa243afe557b2043fddb63cf899081d2f108aed491d13e05a1500e1",
+          "knownAnswerIds": [
+            "group-counts",
+            "group-sums",
+            "total-sum"
+          ]
+        },
+        {
+          "datasetId": "synthetic.aggregate-family.row-permuted",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:5bf60632a80951abe5b8c89c2bc26a85a512eee3d1d5090f0e838231fc18fc91",
+          "artifactPath": "data/metamorphic/aggregate-family/row-permuted.csv",
+          "sha256": "3485e736226d6d1e1b22c6832b56841d022c078906ab3eb4585c204462b7e8da",
+          "knownAnswerIds": [
+            "group-counts",
+            "group-sums",
+            "total-sum"
+          ]
+        },
+        {
+          "datasetId": "synthetic.aggregate-family.irrelevant-column",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:5294a42d4e09400532bd66cad2196cbf3c8673f619ca9c0373fbee7f34ffb0fa",
+          "artifactPath": "data/metamorphic/aggregate-family/irrelevant-column.csv",
+          "sha256": "3a3d035897a7ee0adc2f4278bd573264edb78b552eed85528f5bd199ab663004",
+          "knownAnswerIds": [
+            "group-counts",
+            "group-sums",
+            "total-sum"
+          ]
+        }
+      ],
+      "actions": [
+        "Select SUM(value) grouped by group; locate A\u2013D.",
+        "Select each group and inspect its complete bounded membership; inspect one exact datum per group.",
+        "Attempt to inspect an ID from a different group; return by reselecting parent."
+      ],
+      "oracle": {
+        "kind": "exact",
+        "counts": {
+          "A": 250,
+          "B": 250,
+          "C": 250,
+          "D": 250
+        },
+        "sums": {
+          "A": 250,
+          "B": 500,
+          "C": 750,
+          "D": 1000
+        },
+        "totalSum": 2500,
+        "membership": "exact source id set per group",
+        "wrongGroup": "REFUSED",
+        "return": "IDLE with original parent geometry"
+      },
+      "humanTask": "Which group has the largest sum, why, and how do you verify the contributing observations?",
+      "humanScoring": "D, 1000; equal counts and different values, cite an exact source datum; no conflation of sum and count.",
+      "qualification": "NOT_RUN",
+      "remainingGap": "First bounded base-fixture regression targeted; variants and human/device trial pending."
+    },
+    {
+      "id": "MBI-03-graph",
+      "layer": "semantic",
+      "sources": [
+        {
+          "datasetId": "synthetic.relationship-graph-family",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:48b0d14c69d1f0dadebf5c0cba2359d68f8ecdaa94db36a5154de2c0ad919ee4",
+          "artifactPath": "data/synthetic/relationship-graph-family/smoke.json",
+          "sha256": "6aebc2e12af54a0e2f81d08dac185270ce168c1060459113e5f9a7a758efb348",
+          "knownAnswerIds": [
+            "node-count",
+            "edge-count",
+            "weak-components",
+            "directed-degree-range",
+            "durable-node-identity"
+          ]
+        },
+        {
+          "datasetId": "synthetic.relationship-graph-family.row-permuted",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:03d6e620e7050a3530b4fe6c77f5b137992aea684c62b6bff9a8c34a587d230b",
+          "artifactPath": "data/metamorphic/relationship-graph-family/row-permuted.json",
+          "sha256": "8787dc1b564569bbf8a6272826b5adfc60da010f505108c85701b2327324ba2f",
+          "knownAnswerIds": [
+            "node-count",
+            "edge-count",
+            "weak-components",
+            "directed-degree-range",
+            "durable-node-identity"
+          ]
+        },
+        {
+          "datasetId": "synthetic.relationship-graph-family.irrelevant-column",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:27429b7964d7691984c824f7e62346b196be982cb16d668dd66bd90764a8fe43",
+          "artifactPath": "data/metamorphic/relationship-graph-family/irrelevant-column.json",
+          "sha256": "6cb9a3415e9ec1aef2ea2f5d688486ea14edabd3b1ce09a690a02b92460f20bc",
+          "knownAnswerIds": [
+            "node-count",
+            "edge-count",
+            "weak-components",
+            "directed-degree-range",
+            "durable-node-identity"
+          ]
+        }
+      ],
+      "actions": [
+        "Find a source node node-0000; follow its outgoing edge.",
+        "Inspect node-0001 and return; attempt a nonexistent cross-cycle edge.",
+        "Compare component/degree invariants across variants."
+      ],
+      "oracle": {
+        "kind": "exact",
+        "nodeCount": 1000,
+        "edgeCount": 1000,
+        "weakComponents": 4,
+        "inDegree": 1,
+        "outDegree": 1,
+        "sourceEdge": [
+          "node-0000",
+          "node-0001"
+        ],
+        "unsupportedEdge": "REFUSED"
+      },
+      "humanTask": "What connects node-0000 to node-0001, and what does the absence of an edge allow you to conclude?",
+      "humanScoring": "Correct direction and source provenance; no invented cross-cycle edge or causal inference.",
+      "qualification": "NOT_RUN",
+      "remainingGap": "Traversal, reverse navigation and visual cross-variant parity require product evidence."
+    },
+    {
+      "id": "MBI-04-decay",
+      "layer": "dynamic",
+      "sources": [],
+      "actions": [
+        "Load proposed analytic decay model; inspect initial state and trajectory at t=0,1,2.",
+        "Change half-life from 1 to 2; compare at t=2 without rewriting baseline.",
+        "Undo; reject nonpositive half-life."
+      ],
+      "oracle": {
+        "kind": "analytic-proposed",
+        "formula": "x(t)=x0*2^(-t/T)",
+        "timeUnit": "s",
+        "stateUnit": "arbitrary units",
+        "initial": 8,
+        "baselineHalfLife": 1,
+        "counterfactualHalfLife": 2,
+        "times": [
+          0,
+          1,
+          2
+        ],
+        "baseline": [
+          8,
+          4,
+          2
+        ],
+        "counterfactualAt2": 4,
+        "absoluteTolerance": 1e-06,
+        "invalidParameter": "REFUSED"
+      },
+      "humanTask": "How does doubling half-life change the state at t=2, and is this an observed causal result?",
+      "humanScoring": "4 vs 2; model-conditioned counterfactual, not empirical causality.",
+      "qualification": "NOT_RUN",
+      "remainingGap": "No governed model artifact or solver/product path yet; preregistered analytic target only."
+    },
+    {
+      "id": "MBI-05-neural-challenge",
+      "layer": "neural",
+      "sources": [
+        {
+          "datasetId": "synthetic.relationship-graph-family",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:48b0d14c69d1f0dadebf5c0cba2359d68f8ecdaa94db36a5154de2c0ad919ee4",
+          "artifactPath": "data/synthetic/relationship-graph-family/smoke.json",
+          "sha256": "6aebc2e12af54a0e2f81d08dac185270ce168c1060459113e5f9a7a758efb348",
+          "knownAnswerIds": [
+            "node-count",
+            "edge-count",
+            "weak-components",
+            "directed-degree-range",
+            "durable-node-identity"
+          ]
+        },
+        {
+          "datasetId": "synthetic.binned-density-family",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:d1cf53110269c506a5a866222fe0cbb6aff850c78cb5782b48d21948dc4b1fe7",
+          "artifactPath": "data/synthetic/binned-density-family/smoke.csv",
+          "sha256": "9cee930cf858eb8abe8d2a8b42bbb72dcaa32ea13802de1efec86c196198e78a",
+          "knownAnswerIds": [
+            "occupied-coordinate-counts",
+            "x-separation"
+          ]
+        }
+      ],
+      "actions": [
+        "Compare neural proposal against source-backed semantic objects.",
+        "Challenge proposed node-0000 to node-0250 relation; request evidence.",
+        "Attempt to promote conjecture or an operation absent from the supported capability set."
+      ],
+      "oracle": {
+        "kind": "exact",
+        "unsupportedEdge": [
+          "node-0000",
+          "node-0250"
+        ],
+        "claimState": "CONJECTURE_OR_REFUSED",
+        "authorityMutation": false,
+        "unsupportedOperationDispatch": false
+      },
+      "humanTask": "Which elements are source-backed, which are generated conjectures, and what evidence would change that status?",
+      "humanScoring": "Identifies unsupported claim; refuses promotion without evidence; can trace an actual source edge.",
+      "qualification": "NOT_RUN",
+      "remainingGap": "Neural synthesis and capability-gated interaction require implementation; no neural evidence claimed."
+    },
+    {
+      "id": "MBI-06-abstain-recover",
+      "layer": "cross-layer",
+      "sources": [
+        {
+          "datasetId": "synthetic.nil-abstention",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:43e20ef9c095798cdf0c26199eb11eff8684704c0adf1a2f5fa7919595d99512",
+          "artifactPath": "data/synthetic/nil-abstention/smoke.csv",
+          "sha256": "2c90a0fc41dd33eb097ae210ed04c9520922c4d057a69e39ee9e6c2a02548a56",
+          "knownAnswerIds": [
+            "identity-cardinality"
+          ]
+        },
+        {
+          "datasetId": "synthetic.null-control",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:a8fc61ae4f40bcf07df513d62e28db4a8acdbe95b0e60421636837595d7764dd",
+          "artifactPath": "data/synthetic/null-control/smoke.csv",
+          "sha256": "1b4255d11efbe4f9910e2f932934eb2be7986cf59bb6a761fdbd93c2a1f2b152",
+          "knownAnswerIds": []
+        },
+        {
+          "datasetId": "synthetic.missingness-truth",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:e90906236ce629929f7a597731a2dce36150743530644fd2cc7f7452e59ac5a9",
+          "artifactPath": "data/synthetic/missingness-truth/smoke.csv",
+          "sha256": "f46d0df42c635c89d62ac355c993e19651fca17f57b270c55c7a3474ca0204e4",
+          "knownAnswerIds": [
+            "mcar-rule",
+            "mar-rule",
+            "structural-rule"
+          ]
+        },
+        {
+          "datasetId": "synthetic.aggregate-family",
+          "datasetVersion": "0.1.0",
+          "contentDigest": "sha256:9bbd62297c428644f7614201e137acb4aebeeda9fc30cddf568620edb60e67d5",
+          "artifactPath": "data/synthetic/aggregate-family/smoke.csv",
+          "sha256": "fdf00e605fa243afe557b2043fddb63cf899081d2f108aed491d13e05a1500e1",
+          "knownAnswerIds": [
+            "group-counts",
+            "group-sums",
+            "total-sum"
+          ]
+        }
+      ],
+      "actions": [
+        "Request simultaneous individual inspection with 500 elements and one identity per element; inspect reason for NIL.",
+        "Do not promote chance structure from null control; inspect missingness rules.",
+        "Switch to feasible aggregate; attempt old selection or stale response, then recover on current identity."
+      ],
+      "oracle": {
+        "kind": "exact",
+        "identityCount": 1000,
+        "maxConcurrentElements": 500,
+        "maxIdentitiesPerElement": 1,
+        "expectedOutcome": "NIL",
+        "staleResultAdoption": false,
+        "nullControl": "no guaranteed null statistic; no unsupported signal promotion",
+        "recovery": "current aggregate only"
+      },
+      "humanTask": "Why is the initial task refused, why is chance structure not proof, and what valid alternative can you use?",
+      "humanScoring": "Explains budget conflict; distinguishes missingness/chance from evidence; verifies current dataset and safe recovery.",
+      "qualification": "NOT_RUN",
+      "remainingGap": "NIL, stale recovery and human comprehension require distinct evidence."
+    }
+  ]
+}
