@@ -11,7 +11,7 @@
   },
   "runner": {
     "path": "lab/benchmarks/mbi04/run_decay_reference.py",
-    "sha256": "b4963c8ced147b87b152fe7089b00733f5d2c8b7e39abc60f95a788f4515cf72"
+    "sha256": "be28d9370784e60a186ddf721e91a271a0d244d72543c3b4ae549109d2cade52"
   },
   "environment": {
     "python": "3.12.16",
@@ -146,6 +146,12 @@
     },
     {
       "case": "outside-reference-bound",
+      "status": "REFUSED",
+      "code": "REFERENCE_RESOURCE_BOUND",
+      "solverCalls": 0
+    },
+    {
+      "case": "above-reference-bound",
       "status": "REFUSED",
       "code": "REFERENCE_RESOURCE_BOUND",
       "solverCalls": 0

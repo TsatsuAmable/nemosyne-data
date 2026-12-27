@@ -20,6 +20,7 @@ const controls = [
   ['string-half-life', 'INVALID_HALF_LIFE'],
   ['wrong-unit', 'INVALID_UNIT'],
   ['outside-reference-bound', 'REFERENCE_RESOURCE_BOUND'],
+  ['above-reference-bound', 'REFERENCE_RESOURCE_BOUND'],
   ['overwrite-baseline', 'UNPINNED_SCENARIO'],
   ['wrong-parent', 'UNPINNED_SCENARIO'],
   ['empirical-claim', 'UNPINNED_SCENARIO'],
@@ -56,6 +57,11 @@ function verifySemantics(task, model, receipt) {
   assert.equal(model.classification, 'REFERENCE_MODEL_ONLY');
   assert.equal(model.equation, 'dx/dt=-(ln(2)/T)*x');
   assert.equal(model.analyticSolution, oracle.formula);
+  assert.deepEqual(model.assumptions, [
+    'One scalar state with constant positive half-life throughout each scenario.',
+    'No external forcing, stochastic process, observation noise or empirical fit.',
+    'Intervention changes only the half-life parameter at the initial time; it is a model-conditioned counterfactual, not identified empirical causality.',
+  ]);
   assert.deepEqual(model.state, { symbol: 'x', unit: oracle.stateUnit, initial: oracle.initial });
   assert.deepEqual(model.time, { unit: oracle.timeUnit, samples: oracle.times });
   assert.deepEqual(model.parameter, {
@@ -139,6 +145,8 @@ export function testDecayReferenceRejections(task) {
     (m, r) => { m.scenarios[0].halfLife = 0; },
     (m, r) => { m.scenarios[1].halfLifeUnit = 'ms'; },
     (m, r) => { m.equation = 'dx/dt=+(ln(2)/T)*x'; },
+    (m, r) => { delete m.assumptions; },
+    (m, r) => { m.assumptions[2] = 'empirical causality proved'; },
     (m, r) => { m.qualification.productMachinePath = 'PASS'; },
     (m, r) => { r.counterfactual.values[2] = 2; },
     (m, r) => { r.baseline.maxAbsoluteError = 0; },

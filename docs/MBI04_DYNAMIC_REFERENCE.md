@@ -37,7 +37,7 @@ preregistered answer tolerance is absolute 1e-6.
 Observed maximum absolute sampled error: 5.775113720574154e-11 (baseline),
 5.7343463311099185e-11 (intervention). The two-second delta is approximately
 2 arbitrary units. Re-selecting and re-solving reproduced the original
-baseline receipt exactly in this environment. Eleven attempted invalid inputs
+baseline receipt exactly in this environment. Twelve attempted invalid inputs
 were refused before solver dispatch, including nonpositive/nonfinite half-life,
 wrong units, wrong lineage, attempted overwrite, and an empirical claim.
 The runner only executes the two pinned model scenarios; the model's mathematical

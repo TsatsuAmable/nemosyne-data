@@ -72,7 +72,18 @@ def load_model(task: dict) -> Model:
     data = json.loads(raw)
     require(data["schemaVersion"] == 1 and data["taskId"] == task["id"], "model schema/task mismatch")
     require(data["modelId"] == ref["modelId"] and data["modelVersion"] == ref["modelVersion"], "model identity mismatch")
-    require(data["classification"] == "REFERENCE_MODEL_ONLY", "model classification")
+    require(ref["scope"] == "OFFLINE_REFERENCE_ONLY", "reference scope mismatch")
+    require(data["classification"] == "REFERENCE_MODEL_ONLY" and data["partition"] == "PUBLIC_DEVELOPMENT_CALIBRATION", "model classification")
+    require(data["qualification"] == {
+        "scope": "OFFLINE_REFERENCE_ONLY", "productMachinePath": "NOT_RUN",
+        "humanComprehension": "NOT_RUN", "physicalDevice": "NOT_RUN"
+    }, "model qualification scope")
+    require(data["assumptions"] == [
+        "One scalar state with constant positive half-life throughout each scenario.",
+        "No external forcing, stochastic process, observation noise or empirical fit.",
+        "Intervention changes only the half-life parameter at the initial time; it is a model-conditioned counterfactual, not identified empirical causality."
+    ], "unsupported model assumptions")
+    require(data["analyticSolution"] == "x(t)=x0*2^(-t/T)", "unsupported analytic model identity")
     require(data["equation"] == "dx/dt=-(ln(2)/T)*x", "unsupported model equation")
     require(data["state"] == {"symbol": "x", "unit": "arbitrary units", "initial": 8}, "unsupported state")
     require(data["time"] == {"unit": "s", "samples": [0, 1, 2]}, "unsupported time")
@@ -90,7 +101,9 @@ def load_model(task: dict) -> Model:
 
 
 def validate_scenario(model: Model, scenario: Scenario) -> None:
-    if type(scenario.halfLife) not in (int, float) or not math.isfinite(scenario.halfLife) or scenario.halfLife <= 0:
+    if (type(scenario.halfLife) not in (int, float)
+            or (type(scenario.halfLife) is float and not math.isfinite(scenario.halfLife))
+            or scenario.halfLife <= 0):
         raise Refused("INVALID_HALF_LIFE")
     if scenario.halfLifeUnit != "s":
         raise Refused("INVALID_UNIT")
@@ -105,6 +118,11 @@ def run_reference() -> dict:
     suite = json.loads((ROOT / "manifests/interactive-tasks.v1.json").read_bytes())
     task = next(task for task in suite["tasks"] if task["id"] == "MBI-04-decay")
     oracle = task["oracle"]
+    require(task["qualification"] == "NOT_RUN" and suite["gates"] == {
+        "machinePath": "NOT_RUN", "humanComprehension": "NOT_RUN", "physicalDevice": "NOT_RUN"
+    }, "unexpected qualification promotion")
+    require(oracle["formula"] == "x(t)=x0*2^(-t/T)" and oracle["timeUnit"] == "s"
+            and oracle["stateUnit"] == "arbitrary units", "oracle semantics or unit mismatch")
     require(oracle["absoluteTolerance"] == 1e-6, "unexpected oracle tolerance")
     model = load_model(task)
     require(list(model.times) == oracle["times"] and model.initial == oracle["initial"], "oracle input mismatch")
@@ -163,6 +181,7 @@ def run_reference() -> dict:
         ("string-half-life", replace(alternative, halfLife="2"), "INVALID_HALF_LIFE"),
         ("wrong-unit", replace(alternative, halfLifeUnit="ms"), "INVALID_UNIT"),
         ("outside-reference-bound", replace(alternative, halfLife=0.001), "REFERENCE_RESOURCE_BOUND"),
+        ("above-reference-bound", replace(alternative, halfLife=10**1000), "REFERENCE_RESOURCE_BOUND"),
         ("overwrite-baseline", replace(baseline, halfLife=2), "UNPINNED_SCENARIO"),
         ("wrong-parent", replace(alternative, parent="other-branch"), "UNPINNED_SCENARIO"),
         ("empirical-claim", replace(alternative, epistemicStatus="OBSERVED"), "UNPINNED_SCENARIO"),
@@ -211,7 +230,9 @@ if __name__ == "__main__":
     result = run_reference()
     encoded = json.dumps(result, indent=2, allow_nan=False) + "\n"
     if args.write:
-        with (ROOT / RECEIPT_PATH).open("x", encoding="utf-8") as output:
+        destination = ROOT / RECEIPT_PATH
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with destination.open("x", encoding="utf-8") as output:
             output.write(encoded)
     elif args.check:
         require(result == json.loads((ROOT / RECEIPT_PATH).read_bytes()), "recorded receipt does not match rerun")

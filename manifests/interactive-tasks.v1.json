@@ -238,7 +238,7 @@
       },
       "referenceEvidence": {
         "path": "evidence/monetabench/mbi04-decay-reference.v1.json",
-        "sha256": "4bb32a865a66d4d7381ab27876a5f2e64b153164df5ae2a0ffb65d935209cf70",
+        "sha256": "8dcfd2a6b9aa948ff6e944623c942aaef130207402ce7b5b49584c78e219f3ad",
         "scope": "OFFLINE_REFERENCE_ONLY"
       },
       "actions": [
