@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { validateDecayControl, testDecayReferenceRejections } from './validate-decay-control.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const catalog = read('manifests/catalog.json');
@@ -48,17 +49,8 @@ function validate(candidate) {
     }
     assert.equal(task.oracle.kind, task.id === 'MBI-04-decay' ? 'analytic-proposed' : 'exact');
   }
-  // Recompute the small proposed analytic control independently of any solver.
-  const model = candidate.tasks[3].oracle;
-  assert.equal(model.formula, 'x(t)=x0*2^(-t/T)');
-  assert.equal(model.initial, 8);
-  assert.equal(model.baselineHalfLife, 1);
-  assert.equal(model.counterfactualHalfLife, 2);
-  assert.deepEqual(model.times, [0, 1, 2]);
-  assert.equal(model.absoluteTolerance, 1e-6);
-  assert.deepEqual(model.baseline, model.times.map((t) => model.initial / 2 ** (t / model.baselineHalfLife)));
-  assert.equal(model.counterfactualAt2, model.initial / 2 ** (2 / model.counterfactualHalfLife));
-  assert.equal(model.invalidParameter, 'REFUSED');
+  // Bind the pinned model and recorded offline reference; no product gate promoted.
+  validateDecayControl(candidate.tasks[3]);
   // Bind aggregate/density/graph numerical oracle values to independently validated catalogue answers.
   const answer = (dataset, id) => datasets.get('synthetic.' + dataset).knownAnswers.find((a) => a.id === id).expected;
   const [density, aggregate, graph, , neural, abstain] = candidate.tasks.map((task) => task.oracle);
@@ -103,10 +95,15 @@ for (const tamper of [
   (copy) => { copy.gates.humanComprehension = 'PASS'; },
   (copy) => { copy.tasks[3].oracle.absoluteTolerance = 100; },
   (copy) => { copy.tasks[3].oracle.baselineHalfLife = 0; },
+  (copy) => { copy.tasks[3].modelArtifact.sha256 = '0'.repeat(64); },
+  (copy) => { copy.tasks[3].modelArtifact.path = '../unbound.json'; },
+  (copy) => { copy.tasks[3].referenceEvidence.sha256 = '0'.repeat(64); },
+  (copy) => { copy.tasks[3].referenceEvidence.scope = 'PRODUCT_PATH'; },
   (copy) => { copy.tasks[4].oracle.authorityMutation = true; }
 ]) {
   const copy = structuredClone(suite);
   tamper(copy);
   assert.throws(() => validate(copy));
 }
-console.log('Validated six public interactive task definitions and eight rejection controls; no runtime/human/device gate promoted.');
+const semanticRejections = testDecayReferenceRejections(suite.tasks[3]);
+console.log(`Validated six public interactive task definitions, twelve task rejection controls and ${semanticRejections} model/receipt semantic rejections; no product/human/device gate promoted.`);

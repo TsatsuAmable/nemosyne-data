@@ -16,6 +16,7 @@ This register prevents simulation, verification, and device-qualification subsys
 - Tier-4 system scenarios: scale, collaboration, long-running session, fault-tolerant streaming and complete analyst journey.
 - Governed physical Quest QV: quest scripts plus validation adjudication/finalization/custody.
 - Portable XR architecture campaigns: nemosyne-data/lab/xr-architecture.
+- MBI-04 analytic model control: [pinned offline numerical reference](../docs/MBI04_DYNAMIC_REFERENCE.md) using SciPy RK45 versus a separately defined closed-form oracle. It records immutable baseline/counterfactual scenario identities, numerical errors, reference re-solve and refusal controls. CI validates the recorded identity/oracle, not product execution; no L3 runtime, product undo, device or human capability is qualified.
 - Perturbation and known-structure campaigns: nemosyne-data laboratory protocols/benchmarks/perturbations. The RFL `perturbation-campaign` worker is bound by `lab/config/perturbation-campaign.default.json` to exact-SHA native Nemosyne falsifiers; the config declares supported and prohibited claims and is hashed into evidence.
 
 ## Professional and cross-vendor targets

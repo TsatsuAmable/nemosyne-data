@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "modelId": "monetabench.analytic-decay",
+  "modelVersion": "1.0.0",
+  "taskId": "MBI-04-decay",
+  "partition": "PUBLIC_DEVELOPMENT_CALIBRATION",
+  "classification": "REFERENCE_MODEL_ONLY",
+  "equation": "dx/dt=-(ln(2)/T)*x",
+  "analyticSolution": "x(t)=x0*2^(-t/T)",
+  "assumptions": [
+    "One scalar state with constant positive half-life throughout each scenario.",
+    "No external forcing, stochastic process, observation noise or empirical fit.",
+    "Intervention changes only the half-life parameter at the initial time; it is a model-conditioned counterfactual, not identified empirical causality."
+  ],
+  "state": { "symbol": "x", "unit": "arbitrary units", "initial": 8 },
+  "time": { "unit": "s", "samples": [0, 1, 2] },
+  "parameter": {
+    "symbol": "T",
+    "name": "half-life",
+    "unit": "s",
+    "mathematicalDomain": "finite and strictly positive",
+    "referenceExecutionBounds": { "minInclusive": 0.25, "maxInclusive": 8 }
+  },
+  "scenarios": [
+    { "key": "baseline", "parent": null, "halfLife": 1, "halfLifeUnit": "s", "epistemicStatus": "MODEL_CONDITIONAL" },
+    { "key": "slower-decay", "parent": "baseline", "halfLife": 2, "halfLifeUnit": "s", "epistemicStatus": "COUNTERFACTUAL_MODEL_CONDITIONAL" }
+  ],
+  "solverReference": { "library": "scipy", "function": "integrate.solve_ivp", "method": "RK45", "rtol": 1e-10, "atol": 1e-12 },
+  "qualification": {
+    "scope": "OFFLINE_REFERENCE_ONLY",
+    "productMachinePath": "NOT_RUN",
+    "humanComprehension": "NOT_RUN",
+    "physicalDevice": "NOT_RUN"
+  }
+}
